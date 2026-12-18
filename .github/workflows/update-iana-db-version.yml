@@ -6,12 +6,23 @@ on:
     - cron: '0 0 * * *'
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   build:
     name: Check for IANA Database updates
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
-    - uses: actions/checkout@v7
-    - run: .github/workflows/update-iana-db-version.sh
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    # git gets the token from gh only in this step, so it is never saved in
+    # .git/config.
+    - run: |
+        gh auth setup-git
+        .github/workflows/update-iana-db-version.sh
       env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
